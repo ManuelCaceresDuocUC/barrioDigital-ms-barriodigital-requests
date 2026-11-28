@@ -1,5 +1,8 @@
 package com.barriodigital.ms_requests.messaging;
 
+import java.util.Base64;
+
+import com.barriodigital.ms_requests.document.DocumentType;
 import com.barriodigital.ms_requests.model.RequestStatus;
 
 /** Construye el contenido de los mensajes a partir de un cambio de estado. */
@@ -25,8 +28,9 @@ final class RequestMessages {
         return new CrewTicketEvent(String.valueOf(event.requestId()), event.type(), event.description(), "NORMAL");
     }
 
-    static CertificateEvent certificate(RequestStatusChangedEvent event) {
-        return new CertificateEvent(event.citizenRut(), event.type(), null);
+    static CertificateEvent certificate(RequestStatusChangedEvent event, DocumentType type, byte[] pdf) {
+        return new CertificateEvent(event.requesterEmail(), event.requesterName(), event.requestId(), type.name(),
+                type.fileName(event.requestId()), Base64.getEncoder().encodeToString(pdf));
     }
 
     private static String subject(RequestStatus status) {

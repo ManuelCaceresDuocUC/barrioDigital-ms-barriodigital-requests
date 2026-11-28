@@ -41,6 +41,9 @@ barriodigital:
         email: email.send
         crew: crew.ticket
         certificate: certificate.gen
+    # Clave que firma el código del QR de los PDF (obligatoria; mínimo 16 caracteres).
+    documents:
+      signing-secret: ${DOCUMENT_SIGNING_SECRET:}
     rabbitadmin:
       url: ${RABBITADMIN_SERVICE_URL:http://localhost:8086}
       connect-timeout: 2s
