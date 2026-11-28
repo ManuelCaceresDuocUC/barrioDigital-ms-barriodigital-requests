@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
+import com.barriodigital.ms_requests.document.DocumentType;
 import com.barriodigital.ms_requests.model.RequestStatus;
 
 class RequestMessagesTest {
@@ -39,10 +40,14 @@ class RequestMessagesTest {
     }
 
     @Test
-    void elCertificadoLlevaRutYTipo() {
-        CertificateEvent certificate = RequestMessages.certificate(event(RequestStatus.RESUELTO));
-        assertThat(certificate.citizenRut()).isEqualTo("11111111-1");
-        assertThat(certificate.certificateType()).isEqualTo("Certificado de residencia");
+    void elDocumentoLlevaDestinatarioTipoNombreDeArchivoYPdfEnBase64() {
+        CertificateEvent certificate = RequestMessages.certificate(event(RequestStatus.RESUELTO),
+                DocumentType.RESOLUCION, new byte[] { 1, 2, 3 });
+        assertThat(certificate.to()).isEqualTo("ana@municipio.cl");
+        assertThat(certificate.requestId()).isEqualTo(15L);
+        assertThat(certificate.documentType()).isEqualTo("RESOLUCION");
+        assertThat(certificate.fileName()).isEqualTo("certificado-resolucion-15.pdf");
+        assertThat(certificate.contentBase64()).isEqualTo("AQID");
     }
 
     @Test
