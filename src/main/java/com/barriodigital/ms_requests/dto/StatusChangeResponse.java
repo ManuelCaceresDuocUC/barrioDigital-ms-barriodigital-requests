@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import com.barriodigital.ms_requests.model.RequestStatus;
 import com.barriodigital.ms_requests.model.RequestStatusHistoryEntity;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * Un cambio de estado tal como lo ve quien consulta el historial.
@@ -15,7 +16,7 @@ import com.barriodigital.ms_requests.model.RequestStatusHistoryEntity;
 public record StatusChangeResponse(
         RequestStatus fromStatus,
         RequestStatus toStatus,
-        LocalDateTime changedAt,
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = UtcTime.PATTERN) LocalDateTime changedAt,
         String changedByName,
         String changedByEmail,
         String changedByRole,

@@ -3,6 +3,8 @@ package com.barriodigital.ms_requests.document;
 import java.time.LocalDateTime;
 
 import com.barriodigital.ms_requests.model.RequestStatus;
+import com.barriodigital.ms_requests.dto.UtcTime;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
@@ -17,7 +19,7 @@ public record DocumentVerification(
         String procedureType,
         RequestStatus currentStatus,
         String requesterName,
-        LocalDateTime createdAt) {
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = UtcTime.PATTERN) LocalDateTime createdAt) {
 
     public static DocumentVerification invalid() {
         return new DocumentVerification(false, null, null, null, null, null, null);

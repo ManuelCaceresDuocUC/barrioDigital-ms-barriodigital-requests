@@ -1,5 +1,7 @@
 package com.barriodigital.ms_requests.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.barriodigital.ms_requests.dto.UtcTime;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -62,6 +64,7 @@ public class RequestEntity {
     private String requesterName;
 
     @CreationTimestamp
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = UtcTime.PATTERN)
     private LocalDateTime createdAt;
 
     /** RUT del ciudadano (opcional). Solo para emitir certificados: no se expone por la API. */

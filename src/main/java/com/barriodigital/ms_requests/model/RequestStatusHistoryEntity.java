@@ -1,5 +1,7 @@
 package com.barriodigital.ms_requests.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.barriodigital.ms_requests.dto.UtcTime;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -48,6 +50,7 @@ public class RequestStatusHistoryEntity {
 
     @CreationTimestamp
     @Column(name = "changed_at", nullable = false, updatable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = UtcTime.PATTERN)
     private LocalDateTime changedAt;
 
     /** {@code oid} del usuario que hizo el cambio. */
