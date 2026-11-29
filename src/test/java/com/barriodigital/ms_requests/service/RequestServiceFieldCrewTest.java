@@ -46,7 +46,7 @@ class RequestServiceFieldCrewTest {
             new Requester("oid-ana", "ana@correo.cl", "Ana", Set.of("Cliente"));
 
     private static final CrewAssignmentDto CUADRILLA =
-            new CrewAssignmentDto("Cuadrilla Norte", "J. Pérez, M. Soto", "ABCD12", "Camioneta", "+56911112222");
+            new CrewAssignmentDto("Cuadrilla Norte", "J. Pérez, M. Soto", "ABCD12", "Camioneta", "+56911112222", "cuadrilla@municipio.cl");
 
     @BeforeEach
     void repositoriosQueDevuelvenLoGuardado() {
@@ -101,7 +101,7 @@ class RequestServiceFieldCrewTest {
     @Test
     void laPatenteSeNormalizaAMayusculasYSeLimpianLosEspacios() {
         givenRequestInStatus(RequestStatus.EN_GESTION);
-        CrewAssignmentDto crew = new CrewAssignmentDto("  Cuadrilla Sur ", " A. Rojas ", " ab-cd 12 ", "  ", "");
+        CrewAssignmentDto crew = new CrewAssignmentDto("  Cuadrilla Sur ", " A. Rojas ", " ab-cd 12 ", "  ", "", "cuadrilla@municipio.cl");
 
         service.updateStatus(5L, RequestStatus.EN_TERRENO, null, crew, OPERADOR, "token");
 
@@ -116,7 +116,7 @@ class RequestServiceFieldCrewTest {
     @Test
     void elTipoDeVehiculoYElTelefonoSonOpcionales() {
         givenRequestInStatus(RequestStatus.EN_GESTION);
-        CrewAssignmentDto crew = new CrewAssignmentDto("Cuadrilla Norte", "J. Pérez", "ABCD12", null, null);
+        CrewAssignmentDto crew = new CrewAssignmentDto("Cuadrilla Norte", "J. Pérez", "ABCD12", null, null, "cuadrilla@municipio.cl");
 
         service.updateStatus(5L, RequestStatus.EN_TERRENO, null, crew, OPERADOR, "token");
 
@@ -136,10 +136,12 @@ class RequestServiceFieldCrewTest {
     void nombreIntegrantesYPatenteSonObligatorios() {
         givenRequestInStatus(RequestStatus.EN_GESTION);
         CrewAssignmentDto[] incompletas = {
-                new CrewAssignmentDto(null, "J. Pérez", "ABCD12", null, null),
-                new CrewAssignmentDto("Cuadrilla", " ", "ABCD12", null, null),
-                new CrewAssignmentDto("Cuadrilla", "J. Pérez", "", null, null),
-                new CrewAssignmentDto("Cuadrilla", "J. Pérez", null, "Camioneta", "123")
+                new CrewAssignmentDto(null, "J. Pérez", "ABCD12", null, null, "c@municipio.cl"),
+                new CrewAssignmentDto("Cuadrilla", " ", "ABCD12", null, null, "c@municipio.cl"),
+                new CrewAssignmentDto("Cuadrilla", "J. Pérez", "", null, null, "c@municipio.cl"),
+                new CrewAssignmentDto("Cuadrilla", "J. Pérez", null, "Camioneta", "123", "c@municipio.cl"),
+                new CrewAssignmentDto("Cuadrilla", "J. Pérez", "ABCD12", null, null, " "),
+                new CrewAssignmentDto("Cuadrilla", "J. Pérez", "ABCD12", null, null, null)
         };
         for (CrewAssignmentDto crew : incompletas) {
             assertThatThrownBy(() -> service.updateStatus(5L, RequestStatus.EN_TERRENO, null, crew, OPERADOR, "token"))
@@ -229,7 +231,7 @@ class RequestServiceFieldCrewTest {
     @Test
     void unaVezEnGestionSePuedeReasignarAOtraCuadrilla() {
         givenRequestInStatus(RequestStatus.EN_GESTION);
-        CrewAssignmentDto otra = new CrewAssignmentDto("Cuadrilla Sur", "A. Rojas", "WXYZ98", null, null);
+        CrewAssignmentDto otra = new CrewAssignmentDto("Cuadrilla Sur", "A. Rojas", "WXYZ98", null, null, "cuadrilla@municipio.cl");
 
         service.updateStatus(5L, RequestStatus.EN_TERRENO, null, otra, OPERADOR, "token");
 

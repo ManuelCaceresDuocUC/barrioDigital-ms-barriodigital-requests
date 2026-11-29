@@ -11,11 +11,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.barriodigital.ms_requests.client.CatalogClient;
+import com.barriodigital.ms_requests.client.CatalogField;
 import com.barriodigital.ms_requests.client.CatalogProcedure;
 import com.barriodigital.ms_requests.dto.CreateRequestDto;
 import com.barriodigital.ms_requests.dto.CrewAssignmentDto;
 import com.barriodigital.ms_requests.dto.StatusChangeResponse;
 import com.barriodigital.ms_requests.messaging.RequestStatusChangedEvent;
+import com.barriodigital.ms_requests.model.FormAnswer;
+import com.barriodigital.ms_requests.model.FormAnswers;
 import com.barriodigital.ms_requests.model.RequestEntity;
 import com.barriodigital.ms_requests.model.RequestStatus;
 import com.barriodigital.ms_requests.model.RequestStatusHistoryEntity;
@@ -33,10 +36,13 @@ public class RequestService {
 
     private static final int REASON_MAX_LENGTH = 500;
 
+    private static final int DESCRIPTION_MAX = 255;
+
     private final RequestRepository repository;
     private final RequestStatusHistoryRepository history;
     private final CatalogClient catalog;
     private final ApplicationEventPublisher events;
+    private final FormAnswersValidator formValidator = new FormAnswersValidator();
 
     @Transactional
     public RequestEntity createRequest(CreateRequestDto dto, Requester requester, String bearerToken) {
@@ -52,7 +58,7 @@ public class RequestService {
         RequestEntity request = new RequestEntity();
         request.setProcedureId(procedure.id());
         request.setType(procedure.name());
-        request.setDescription(dto.description());
+        applyForm(request, procedure, dto);
         request.setUserId(ownerId);
         request.setRequesterEmail(contact.email());
         request.setRequesterName(contact.name());
@@ -62,6 +68,27 @@ public class RequestService {
         recordChange(saved, null, RequestStatus.INGRESADO, null, requester);
         events.publishEvent(RequestStatusChangedEvent.from(saved));
         return saved;
+    }
+
+    /**
+     * Un trámite con formulario se responde campo por campo (se valida contra el catálogo y el resumen
+     * pasa a ser la descripción). Un trámite sin campos —los creados antes de los formularios— sigue
+     * pidiendo una descripción de texto libre.
+     */
+    private void applyForm(RequestEntity request, CatalogProcedure procedure, CreateRequestDto dto) {
+        List<CatalogField> fields = procedure.fieldsOrEmpty();
+        if (fields.isEmpty()) {
+            String description = clean(dto.description());
+            if (description == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La descripción es obligatoria");
+            }
+            request.setDescription(description);
+            return;
+        }
+        List<FormAnswer> answers = formValidator.validate(fields, dto.answers());
+        String summary = FormAnswers.summary(answers, DESCRIPTION_MAX);
+        request.setDescription(summary.isEmpty() ? "Sin detalle" : summary);
+        request.setFormData(FormAnswers.toJson(answers));
     }
 
     /** Admin, Operador y Auditor ven todas las solicitudes; el Cliente solo las suyas. */
@@ -213,12 +240,13 @@ public class RequestService {
         String name = clean(crew == null ? null : crew.name());
         String members = clean(crew == null ? null : crew.members());
         String plate = clean(crew == null ? null : crew.vehiclePlate());
-        if (name == null || members == null || plate == null) {
+        String email = clean(crew == null ? null : crew.email());
+        if (name == null || members == null || plate == null || email == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Para pasar a EN_TERRENO debes indicar el nombre de la cuadrilla, sus integrantes y la patente del vehículo");
+                    "Para pasar a EN_TERRENO debes indicar el nombre de la cuadrilla, sus integrantes, la patente del vehículo y el correo de la cuadrilla");
         }
         return new CrewAssignmentDto(name, members, plate.toUpperCase(Locale.ROOT),
-                clean(crew.vehicleType()), clean(crew.contactPhone()));
+                clean(crew.vehicleType()), clean(crew.contactPhone()), email.toLowerCase(Locale.ROOT));
     }
 
     private static String clean(String value) {

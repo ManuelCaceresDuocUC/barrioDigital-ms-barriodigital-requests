@@ -1,8 +1,10 @@
 package com.barriodigital.ms_requests.messaging;
 
 import java.util.Base64;
+import java.util.List;
 
 import com.barriodigital.ms_requests.document.DocumentType;
+import com.barriodigital.ms_requests.dto.CrewAssignmentDto;
 import com.barriodigital.ms_requests.model.RequestStatus;
 
 /** Construye el contenido de los mensajes a partir de un cambio de estado. */
@@ -24,8 +26,16 @@ final class RequestMessages {
     }
 
     static CrewTicketEvent crewTicket(RequestStatusChangedEvent event) {
-        // requests no guarda ubicación: se usa la descripción del trámite.
-        return new CrewTicketEvent(String.valueOf(event.requestId()), event.type(), event.description(), "NORMAL");
+        CrewAssignmentDto crew = event.staffAction() == null ? null : event.staffAction().crew();
+        // Sin ubicación en el formulario (trámites sin campo «direccion») se usa el resumen de la solicitud.
+        String location = event.location() != null ? event.location() : event.description();
+        List<CrewTicketEvent.Detail> details = event.details().stream()
+                .map(a -> new CrewTicketEvent.Detail(a.label(), a.value()))
+                .toList();
+        return new CrewTicketEvent(String.valueOf(event.requestId()), event.type(), location, "NORMAL",
+                crew == null ? null : crew.name(), crew == null ? null : crew.members(),
+                crew == null ? null : crew.email(), crew == null ? null : crew.vehiclePlate(),
+                crew == null ? null : crew.vehicleType(), crew == null ? null : crew.contactPhone(), details);
     }
 
     static CertificateEvent certificate(RequestStatusChangedEvent event, DocumentType type, byte[] pdf) {

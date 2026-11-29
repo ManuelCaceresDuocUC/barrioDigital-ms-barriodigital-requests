@@ -4,7 +4,10 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,6 +16,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -31,7 +35,14 @@ public class RequestEntity {
     /** Nombre del tipo de trámite al momento de crear la solicitud (copia del catálogo). */
     private String type;
 
+    /** Resumen de una línea de lo que el vecino respondió (o su texto libre, en trámites sin formulario). */
     private String description;
+
+    /** Respuestas del formulario del trámite, como JSON de {@link FormAnswer}. Nulo en solicitudes anteriores. */
+    @JsonIgnore
+    @Lob
+    @Column(name = "form_data")
+    private String formData;
 
     @Enumerated(EnumType.STRING)
     private RequestStatus status;
@@ -57,4 +68,10 @@ public class RequestEntity {
     @JsonIgnore
     @Column(name = "citizen_rut")
     private String citizenRut;
+
+    /** Respuestas del formulario, ya leídas, para la API. */
+    @JsonProperty("answers")
+    public List<FormAnswer> getAnswers() {
+        return FormAnswers.fromJson(formData);
+    }
 }
