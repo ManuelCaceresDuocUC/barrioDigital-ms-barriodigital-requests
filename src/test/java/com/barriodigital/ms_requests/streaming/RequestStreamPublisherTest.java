@@ -43,7 +43,7 @@ class RequestStreamPublisherTest {
     @Test
     void unCambioDelPersonalVaALosDosTopicosConLaMismaClave() {
         StaffAction staff = new StaffAction("oid-1", "Pedro Operador", "Operador",
-                new CrewAssignmentDto("Cuadrilla Norte", "Juan, Luis", "ABCD12", "Camión", "999"));
+                new CrewAssignmentDto("Cuadrilla Norte", "Juan, Luis", "ABCD12", "Camión", "999", "cuadrilla@municipio.cl"));
 
         publisher.onStatusChanged(new RequestStatusChangedEvent(7L, "Poda de árbol", "Calle 1",
                 RequestStatus.EN_TERRENO, "ana@correo.cl", "Ana", null, null, RequestStatus.EN_GESTION, staff));

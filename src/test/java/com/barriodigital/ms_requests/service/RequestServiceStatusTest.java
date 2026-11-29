@@ -39,7 +39,7 @@ class RequestServiceStatusTest {
     private static final Requester OPERADOR =
             new Requester("oid-olga", "olga@municipio.cl", "Olga Operadora", Set.of("Operador"));
     private static final CrewAssignmentDto CUADRILLA =
-            new CrewAssignmentDto("Cuadrilla Norte", "J. Pérez, M. Soto", "ABCD12", null, null);
+            new CrewAssignmentDto("Cuadrilla Norte", "J. Pérez, M. Soto", "ABCD12", null, null, "cuadrilla@municipio.cl");
 
     private RequestEntity givenRequestInStatus(RequestStatus status) {
         RequestEntity request = new RequestEntity();
