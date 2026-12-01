@@ -13,14 +13,17 @@ class KafkaStreamPropertiesTest {
             new KafkaStreamProperties.Topics("requests.events", "audit.timeline");
 
     @Test
-    void habilitadoExigeLosBrokers() {
-        assertThatThrownBy(() -> new KafkaStreamProperties(true, " ", Duration.ofSeconds(1), TOPICS))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("KAFKA_BOOTSTRAP_SERVERS");
+    void habilitadoExigeLaUrlDeKafkaadmin() {
+        assertThatThrownBy(() -> new KafkaStreamProperties(true, " ", null, null, TOPICS))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("KAFKAADMIN_SERVICE_URL");
     }
 
     @Test
-    void deshabilitadoNoNecesitaBrokers() {
-        assertThat(new KafkaStreamProperties(false, null, null, TOPICS).sendTimeout()).isEqualTo(Duration.ofSeconds(5));
+    void deshabilitadoNoNecesitaLaUrl() {
+        KafkaStreamProperties properties = new KafkaStreamProperties(false, null, null, null, TOPICS);
+
+        assertThat(properties.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
+        assertThat(properties.readTimeout()).isEqualTo(Duration.ofSeconds(7));
     }
 
     @Test
