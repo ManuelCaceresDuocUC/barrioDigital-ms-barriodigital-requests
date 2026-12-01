@@ -20,8 +20,9 @@ class RequestStreamPublisherTest {
 
     private final List<Sent> sent = new ArrayList<>();
     private final EventStream stream = (topic, key, payload) -> sent.add(new Sent(topic, key, payload));
-    private final KafkaStreamProperties properties = new KafkaStreamProperties(true, "localhost:9092",
-            Duration.ofSeconds(5), new KafkaStreamProperties.Topics("requests.events", "audit.timeline"));
+    private final KafkaStreamProperties properties = new KafkaStreamProperties(true, "http://localhost:8087",
+            Duration.ofSeconds(2), Duration.ofSeconds(7),
+            new KafkaStreamProperties.Topics("requests.events", "audit.timeline"));
     private final RequestStreamPublisher publisher = new RequestStreamPublisher(stream, properties);
 
     @Test
